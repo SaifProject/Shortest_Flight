@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AeroRoute — Flight Routing Operations</title>
+    <meta
+      name="description"
+      content="Airline route planning and all-pairs shortest path workspace powered by the C++ FlightGraph routing engine."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Mobile sidebar backdrop -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <!-- Left Navigation Sidebar -->
+      <aside id="app-sidebar" class="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-brand">
+          <a href="#dashboard" class="brand-link" data-nav="dashboard">
+            <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" fill="#1D4ED8" />
+              <path
+                d="M17.5 7.5L10.5 14.5M17.5 7.5L12.5 17.5L10.5 14.5L7.5 12.5L17.5 7.5Z"
+                stroke="#FFFFFF"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="brand-wordmark">AeroRoute</span>
+          </a>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Operations views">
+          <button type="button" class="nav-item is-active" data-view="dashboard" aria-current="page">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+              <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+              <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+              <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>Dashboard</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="shortest-route">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="6" cy="18" r="2.5" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="18" cy="6" r="2.5" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8.2 16.2C11 14 13 10 15.8 7.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Shortest Route</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="distance-calculator">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 16L16 4L20 8L8 20H4V16Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M12.5 7.5L16.5 11.5" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            <span>Distance Calculator</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="airport-explorer">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+              <path d="M20 20L16.2 16.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            <span>Airport Explorer</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="network-graph">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="6" cy="6" r="2.2" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="18" cy="8" r="2.2" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="10" cy="18" r="2.2" stroke="currentColor" stroke-width="1.8" />
+              <path d="M8 7L15.8 7.8M7.2 8L9 15.8M16.5 9.8L11.5 16.2" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span>Network Map</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="distance-matrix">
+            <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.8" />
+              <path d="M3 10H21M9 4V20M15 4V20" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span>Distance Matrix</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-meta-title">Routing Engine</div>
+          <div class="sidebar-meta-detail">C++ FlightGraph · Floyd-Warshall</div>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Area -->
+      <div class="main-column">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              type="button"
+              id="mobile-menu-btn"
+              class="mobile-menu-btn"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+              aria-controls="app-sidebar"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+            <div class="topbar-titles">
+              <span class="topbar-breadcrumb">AeroRoute</span>
+              <span class="topbar-sep" aria-hidden="true">/</span>
+              <h1 id="topbar-view-title" class="topbar-heading">Dashboard</h1>
+            </div>
+          </div>
+
+          <div class="topbar-right">
+            <button type="button" id="topbar-refresh-btn" class="btn btn-secondary">
+              Reload Data
+            </button>
+          </div>
+        </header>
+
+        <!-- Global Error / Offline Banner -->
+        <div id="backend-error-banner" class="alert-banner alert-error" role="alert" hidden>
+          <div class="alert-content">
+            <strong id="backend-error-title">C++ Backend Server Unreachable</strong>
+            <p id="backend-error-message">
+              Unable to connect to the AeroRoute C++ backend API. Ensure the server is running with
+              <code>./build/aeroroute_server</code>.
+            </p>
+          </div>
+          <button type="button" id="retry-connection-btn" class="btn btn-primary btn-sm">
+            Retry Connection
+          </button>
+        </div>
+
+        <!-- Global Initial Loading State -->
+        <div id="global-loading" class="loading-panel" aria-live="polite">
+          <div class="loading-bar"></div>
+          <p class="loading-text">Loading airport network and Floyd-Warshall routing tables from C++ backend...</p>
+        </div>
+
+        <main id="main-content" class="main-content" hidden>
+          <!-- VIEW 1: DASHBOARD -->
+          <section id="view-dashboard" class="view-section" aria-labelledby="topbar-view-title">
+            <div class="section-intro surface-card">
+              <div class="intro-copy">
+                <h2 class="section-title">Flight Network Overview</h2>
+                <p class="section-desc">
+                  AeroRoute interfaces directly with the compiled C++ <code>FlightGraph</code> engine.
+                  All airport coordinates, Haversine direct leg distances, and Floyd-Warshall shortest paths
+                  are computed in C++ from the active CSV dataset.
+                </p>
+              </div>
+              <div class="intro-actions">
+                <button type="button" class="btn btn-primary" data-jump="shortest-route">
+                  Plan Shortest Route
+                </button>
+                <button type="button" class="btn btn-secondary" data-jump="distance-calculator">
+                  Direct Distance
+                </button>
+              </div>
+            </div>
+
+            <!-- Real Statistics Grid -->
+            <div class="kpi-grid" aria-label="Network statistics">
+              <div class="kpi-card surface-card">
+                <div class="kpi-label">Total Airports</div>
+                <div id="stat-total-airports" class="kpi-value tabular-nums">—</div>
+                <div class="kpi-sub">Active nodes loaded from CSV</div>
+              </div>
+              <div class="kpi-card surface-card">
+                <div class="kpi-label">Direct Graph Edges</div>
+                <div id="stat-total-routes" class="kpi-value tabular-nums">—</div>
+                <div id="stat-corridors-sub" class="kpi-sub">Directed flight connections</div>
+              </div>
+              <div class="kpi-card surface-card">
+                <div class="kpi-label">Routing Algorithm</div>
+                <div id="stat-algorithm" class="kpi-value kpi-value-text">Floyd-Warshall</div>
+                <div class="kpi-sub">All-pairs shortest path matrix</div>
+              </div>
+              <div class="kpi-card surface-card">
+                <div class="kpi-label">Geodesic Metric</div>
+                <div id="stat-formula" class="kpi-value kpi-value-text">Haversine</div>
+                <div class="kpi-sub">Great-circle surface distance (km)</div>
+              </div>
+            </div>
+
+            <!-- Quick Links & Directory Preview -->
+            <div class="dashboard-split">
+              <div class="surface-card panel-block">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Operational Tools</h3>
+                    <p class="panel-subtitle">Jump directly to a routing or inspection module</p>
+                  </div>
+                </div>
+                <div class="quick-links-list">
+                  <button type="button" class="quick-link-row" data-jump="shortest-route">
+                    <div>
+                      <div class="quick-link-title">Shortest Route Finder</div>
+                      <div class="quick-link-desc">Compute optimal multi-hop or direct paths using Floyd-Warshall</div>
+                    </div>
+                    <span class="quick-link-arrow" aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" class="quick-link-row" data-jump="distance-calculator">
+                    <div>
+                      <div class="quick-link-title">Direct Distance Calculator</div>
+                      <div class="quick-link-desc">Measure point-to-point Haversine distance between any two airports</div>
+                    </div>
+                    <span class="quick-link-arrow" aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" class="quick-link-row" data-jump="airport-explorer">
+                    <div>
+                      <div class="quick-link-title">Airport Explorer</div>
+                      <div class="quick-link-desc">Search and inspect all loaded airports and geographic coordinates</div>
+                    </div>
+                    <span class="quick-link-arrow" aria-hidden="true">→</span>
+                  </button>
+                  <button type="button" class="quick-link-row" data-jump="distance-matrix">
+                    <div>
+                      <div class="quick-link-title">All-Pairs Distance Matrix</div>
+                      <div class="quick-link-desc">Inspect the complete Floyd-Warshall distance table in kilometers</div>
+                    </div>
+                    <span class="quick-link-arrow" aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="surface-card panel-block">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Loaded Airport Network</h3>
+                    <p class="panel-subtitle">Real stations registered in <code>FlightGraph</code></p>
+                  </div>
+                  <button type="button" class="btn btn-text" data-jump="network-graph">
+                    Open Network Map
+                  </button>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Code</th>
+                        <th scope="col">Airport Name</th>
+                        <th scope="col" class="num-col">Latitude</th>
+                        <th scope="col" class="num-col">Longitude</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dashboard-airports-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 2: SHORTEST ROUTE FINDER -->
+          <section id="view-shortest-route" class="view-section" hidden>
+            <div class="route-workspace">
+              <div class="route-controls-col">
+                <form id="shortest-route-form" class="surface-card panel-block" novalidate>
+                  <div class="panel-header">
+                    <div>
+                      <h2 class="panel-title">Shortest Route Finder</h2>
+                      <p class="panel-subtitle">Queries C++ Floyd-Warshall <code>nextAirport</code> &amp; <code>dist</code> tables</p>
+                    </div>
+                  </div>
+
+                  <div class="form-grid-route">
+                    <div class="field-group">
+                      <label for="route-from" class="field-label">Source Airport</label>
+                      <select id="route-from" name="from" class="select-input">
+                        <option value="">Select source airport</option>
+                      </select>
+                    </div>
+
+                    <div class="swap-btn-wrap">
+                      <button
+                        type="button"
+                        id="route-swap-btn"
+                        class="btn-icon-square"
+                        aria-label="Swap source and destination airports"
+                        title="Swap airports"
+                      >
+                        ⇄
+                      </button>
+                    </div>
+
+                    <div class="field-group">
+                      <label for="route-to" class="field-label">Destination Airport</label>
+                      <select id="route-to" name="to" class="select-input">
+                        <option value="">Select destination airport</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div id="route-form-error" class="inline-feedback is-error" role="alert" hidden></div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="find-route-btn" class="btn btn-primary">
+                      Find Shortest Route
+                    </button>
+                    <button type="button" id="clear-route-btn" class="btn btn-secondary">
+                      Reset
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Route Result Card -->
+                <div id="route-result-panel" class="surface-card panel-block" aria-live="polite">
+                  <div id="route-empty-state" class="empty-state">
+                    <div class="empty-state-title">No Route Queried Yet</div>
+                    <p class="empty-state-desc">
+                      Choose a source and destination airport above to retrieve the optimal flight sequence and total distance from the C++ routing engine.
+                    </p>
+                  </div>
+
+                  <div id="route-loading-state" class="inline-loading" hidden>
+                    Calculating shortest route in C++ backend...
+                  </div>
+
+                  <div id="route-unavailable-state" class="unavailable-state" hidden>
+                    <div class="unavailable-title">No Route Available</div>
+                    <p id="route-unavailable-msg" class="unavailable-desc"></p>
+                  </div>
+
+                  <div id="route-success-state" hidden>
+                    <div class="route-path-banner">
+                      <div class="route-path-label">Shortest Route Sequence</div>
+                      <div id="route-code-chain" class="route-code-chain tabular-nums"></div>
+                      <div id="route-name-chain" class="route-name-chain"></div>
+                      <div id="route-via-callout" class="route-via-callout"></div>
+                    </div>
+
+                    <div class="result-summary-bar">
+                      <div class="result-metric">
+                        <span class="result-metric-label">Total Route Distance</span>
+                        <span id="route-total-distance" class="result-metric-value tabular-nums">—</span>
+                      </div>
+                      <div class="result-metric">
+                        <span class="result-metric-label">Flight Legs</span>
+                        <span id="route-legs-count" class="result-metric-value tabular-nums">—</span>
+                      </div>
+                      <div class="result-metric">
+                        <span class="result-metric-label">Intermediate Stops</span>
+                        <span id="route-stops-count" class="result-metric-value tabular-nums">—</span>
+                      </div>
+                    </div>
+
+                    <div id="route-same-notice" class="inline-feedback is-info" hidden>
+                      Source and destination refer to the same airport. Total travel distance is 0.00 km.
+                    </div>
+
+                    <h3 class="sub-heading">Ordered Flight Sequence</h3>
+                    <ol id="route-itinerary-list" class="itinerary-list"></ol>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Highlighted Route Map Preview -->
+              <div class="surface-card panel-block route-map-col">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Route Corridor Visualization</h3>
+                    <p id="route-map-caption" class="panel-subtitle">Real airport coordinates and graph connections</p>
+                  </div>
+                </div>
+                <div id="route-svg-container" class="svg-stage" data-testid="route-network-svg"></div>
+                <div class="map-legend">
+                  <span class="legend-item"><span class="legend-swatch swatch-origin"></span>Origin</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-stop"></span>Intermediate Stop</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-dest"></span>Destination</span>
+                  <span class="legend-item"><span class="legend-line"></span>Selected Shortest Path</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 3: DISTANCE CALCULATOR -->
+          <section id="view-distance-calculator" class="view-section" hidden>
+            <div class="single-col-workspace">
+              <form id="distance-form" class="surface-card panel-block" novalidate>
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Direct Haversine Distance Calculator</h2>
+                    <p class="panel-subtitle">
+                      Computes direct great-circle distance using C++ <code>calculateDistance()</code>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="form-grid-route">
+                  <div class="field-group">
+                    <label for="dist-from" class="field-label">From Airport</label>
+                    <select id="dist-from" name="from" class="select-input">
+                      <option value="">Select source airport</option>
+                    </select>
+                  </div>
+
+                  <div class="swap-btn-wrap">
+                    <button
+                      type="button"
+                      id="dist-swap-btn"
+                      class="btn-icon-square"
+                      aria-label="Swap from and to airports"
+                      title="Swap airports"
+                    >
+                      ⇄
+                    </button>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="dist-to" class="field-label">To Airport</label>
+                    <select id="dist-to" name="to" class="select-input">
+                      <option value="">Select destination airport</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="dist-form-error" class="inline-feedback is-error" role="alert" hidden></div>
+
+                <div class="form-actions">
+                  <button type="submit" id="calc-distance-btn" class="btn btn-primary">
+                    Calculate Direct Distance
+                  </button>
+                  <button type="button" id="clear-dist-btn" class="btn btn-secondary">
+                    Reset
+                  </button>
+                </div>
+              </form>
+
+              <div id="dist-result-panel" class="surface-card panel-block" aria-live="polite">
+                <div id="dist-empty-state" class="empty-state">
+                  <div class="empty-state-title">Select Two Airports</div>
+                  <p class="empty-state-desc">
+                    Pick a source and destination airport to measure the direct geographic Haversine distance in kilometers.
+                  </p>
+                </div>
+
+                <div id="dist-loading-state" class="inline-loading" hidden>
+                  Computing Haversine distance in C++ backend...
+                </div>
+
+                <div id="dist-success-state" hidden>
+                  <div class="distance-hero-readout">
+                    <div class="distance-readout-label">Direct Geographic Distance</div>
+                    <div id="dist-value-display" class="distance-readout-value tabular-nums">—</div>
+                    <div id="dist-pair-summary" class="distance-readout-sub"></div>
+                  </div>
+
+                  <div class="endpoint-pair-grid">
+                    <div class="endpoint-box">
+                      <div class="endpoint-role">Origin Airport</div>
+                      <div id="dist-from-code" class="endpoint-code"></div>
+                      <div id="dist-from-name" class="endpoint-name"></div>
+                      <div id="dist-from-coords" class="endpoint-coords tabular-nums"></div>
+                    </div>
+                    <div class="endpoint-box">
+                      <div class="endpoint-role">Destination Airport</div>
+                      <div id="dist-to-code" class="endpoint-code"></div>
+                      <div id="dist-to-name" class="endpoint-name"></div>
+                      <div id="dist-to-coords" class="endpoint-coords tabular-nums"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 4: AIRPORT EXPLORER -->
+          <section id="view-airport-explorer" class="view-section" hidden>
+            <div class="surface-card panel-block">
+              <div class="panel-header explorer-header">
+                <div>
+                  <h2 class="panel-title">Airport Explorer</h2>
+                  <p id="explorer-count-label" class="panel-subtitle">Loading airports...</p>
+                </div>
+
+                <div class="search-bar-wrap">
+                  <label for="airport-search-input" class="sr-only">Search airports by code or name</label>
+                  <input
+                    type="search"
+                    id="airport-search-input"
+                    class="text-input search-input"
+                    placeholder="Search by code or name (e.g. DAC, Dhaka)"
+                    autocomplete="off"
+                  />
+                  <button type="button" id="clear-search-btn" class="btn btn-secondary btn-sm" hidden>
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <div id="explorer-table-wrap" class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Code</th>
+                      <th scope="col">Airport Name</th>
+                      <th scope="col" class="num-col">Latitude</th>
+                      <th scope="col" class="num-col">Longitude</th>
+                      <th scope="col" class="actions-col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="explorer-tbody"></tbody>
+                </table>
+              </div>
+
+              <div id="explorer-empty-state" class="empty-state" hidden>
+                <div class="empty-state-title">No Matching Airports</div>
+                <p id="explorer-empty-msg" class="empty-state-desc">
+                  No airports matched your search query.
+                </p>
+                <button type="button" id="explorer-reset-search-btn" class="btn btn-secondary btn-sm">
+                  Clear Search
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- VIEW 5: NETWORK GRAPH -->
+          <section id="view-network-graph" class="view-section" hidden>
+            <div class="network-workspace">
+              <div class="surface-card panel-block network-canvas-panel">
+                <div class="panel-header network-toolbar">
+                  <div>
+                    <h2 class="panel-title">Airport Network Topology</h2>
+                    <p class="panel-subtitle">
+                      Nodes positioned strictly by CSV latitude &amp; longitude · Click any airport to inspect connections
+                    </p>
+                  </div>
+                  <div class="network-controls">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="toggle-edge-labels" />
+                      <span>Show leg distances</span>
+                    </label>
+                    <button type="button" id="network-clear-highlight-btn" class="btn btn-secondary btn-sm" hidden>
+                      Clear Route Highlight
+                    </button>
+                  </div>
+                </div>
+
+                <div class="network-route-bar">
+                  <div class="field-inline">
+                    <label for="net-from" class="field-label-inline">Highlight Path</label>
+                    <select id="net-from" class="select-input select-sm">
+                      <option value="">Origin</option>
+                    </select>
+                  </div>
+                  <span class="route-arrow-sep" aria-hidden="true">→</span>
+                  <div class="field-inline">
+                    <label for="net-to" class="sr-only">Destination</label>
+                    <select id="net-to" class="select-input select-sm">
+                      <option value="">Destination</option>
+                    </select>
+                  </div>
+                  <button type="button" id="net-highlight-btn" class="btn btn-primary btn-sm">
+                    Highlight Shortest Route
+                  </button>
+                  <span id="net-highlight-status" class="net-status-text"></span>
+                </div>
+
+                <div id="full-network-svg-container" class="svg-stage svg-stage-tall" data-testid="full-network-svg"></div>
+
+                <div class="map-legend">
+                  <span class="legend-item"><span class="legend-swatch swatch-default"></span>Airport Node</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-origin"></span>Origin</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-stop"></span>Intermediate Stop</span>
+                  <span class="legend-item"><span class="legend-swatch swatch-dest"></span>Destination</span>
+                  <span class="legend-item"><span class="legend-line"></span>Highlighted Shortest Route</span>
+                </div>
+              </div>
+
+              <aside class="surface-card panel-block network-inspector" aria-label="Selected airport details">
+                <div class="panel-header">
+                  <div>
+                    <h3 class="panel-title">Station Inspector</h3>
+                    <p class="panel-subtitle">Direct edges from C++ <code>FlightGraph</code></p>
+                  </div>
+                </div>
+                <div id="inspector-empty" class="empty-state compact-empty">
+                  <div class="empty-state-title">No Airport Selected</div>
+                  <p class="empty-state-desc">
+                    Click any airport node on the network diagram to view its coordinates and direct flight connections.
+                  </p>
+                </div>
+                <div id="inspector-details" hidden>
+                  <div class="inspector-header">
+                    <div id="inspector-code" class="inspector-code"></div>
+                    <div id="inspector-name" class="inspector-name"></div>
+                    <div id="inspector-coords" class="inspector-coords tabular-nums"></div>
+                  </div>
+                  <div class="inspector-actions">
+                    <button type="button" id="inspector-route-from-btn" class="btn btn-primary btn-sm">
+                      Plan Route From Here
+                    </button>
+                  </div>
+                  <h4 class="sub-heading">Direct Connections</h4>
+                  <ul id="inspector-edges-list" class="inspector-edges-list"></ul>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- VIEW 6: DISTANCE MATRIX -->
+          <section id="view-distance-matrix" class="view-section" hidden>
+            <div class="surface-card panel-block">
+              <div class="panel-header matrix-header">
+                <div>
+                  <h2 class="panel-title">All-Pairs Shortest Distance Matrix</h2>
+                  <p class="panel-subtitle">
+                    Floyd-Warshall distance matrix in kilometers (1 decimal place) · Unreachable pairs shown as <code>INF</code>
+                  </p>
+                </div>
+                <div id="matrix-hover-readout" class="matrix-readout tabular-nums">
+                  Hover a matrix cell to inspect pair distance
+                </div>
+              </div>
+
+              <div id="matrix-scroll-container" class="matrix-scroll-container" data-testid="distance-matrix-container">
+                <table id="distance-matrix-table" class="matrix-table">
+                  <thead id="matrix-thead"></thead>
+                  <tbody id="matrix-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

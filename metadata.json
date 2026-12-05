@@ -1,0 +1,6 @@
+{
+  "name": "AeroRoute",
+  "description": "Airline-style flight route planning web interface powered by a C++ FlightGraph routing engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

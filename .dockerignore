@@ -1,0 +1,10 @@
+.git
+node_modules
+build
+dist
+coverage
+.aistudio
+.env*
+!.env.example
+*.exe
+*.log
